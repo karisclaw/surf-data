@@ -35,7 +35,7 @@ CWA = "https://opendata.cwa.gov.tw"
 TPE = timezone(timedelta(hours=8))
 HOUR = 3600 * 1000
 MAX_WAVE_KM = 60          # 超過此距離的浮標不採用
-FRESH_HOURS = 3           # 觀測值超過 3 小時視為過期
+FRESH_HOURS = 4           # 觀測值超過 4 小時視為過期
 BACKUP_AFTER_MIN = 90     # 公開檔案超過此時間未更新，備援才接手
 
 

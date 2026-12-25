@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: 取得並整理資料
         env:
           CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
