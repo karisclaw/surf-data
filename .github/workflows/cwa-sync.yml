@@ -1,0 +1,41 @@
+name: 同步氣象署海象資料
+
+on:
+  schedule:
+    - cron: "17,47 * * * *"   # 每小時 17 分與 47 分；GitHub 忙碌時可能延遲
+  push:                        # 程式更新後立即執行一次
+    branches: [main]
+    paths: [cwa_sync.py, .github/workflows/cwa-sync.yml]
+  workflow_dispatch:           # 可在 Actions 頁面手動執行
+
+permissions:
+  contents: write
+
+concurrency:
+  group: cwa-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: 取得並整理資料
+        env:
+          CWA_API_KEY: ${{ secrets.CWA_API_KEY }}
+        run: |
+          if [ -z "$CWA_API_KEY" ]; then
+            echo "::warning::尚未設定 CWA_API_KEY，本次略過"
+            exit 0
+          fi
+          python3 cwa_sync.py
+      - name: 存回儲存庫
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          [ -f data/latest.json ] || exit 0
+          git add data/latest.json
+          git diff --cached --quiet && exit 0
+          git commit -m "更新海象資料"
+          git push
